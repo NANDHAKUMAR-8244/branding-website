@@ -1,6 +1,9 @@
 $(window).on("load", function () {
     $(".tf-swiper").each(function (index, element) {
         var $this = $(element);
+        if ($this.hasClass("swiper-testimonial")) {
+            return;
+        }
         var laptop = $this.data("laptop") || 1;
         var preview = $this.data("preview") || 1;
         var tablet = $this.data("tablet") || 1;
@@ -141,35 +144,72 @@ $(window).on("load", function () {
 });
 
 if ($(".section-testimonials").length > 0) {
-    const thumbSwiper = new Swiper(".sw-main-image", {
-        slidesPerView: 1,
-        watchSlidesProgress: true,
-        watchSlidesVisibility: true,
-        // speed: 800,
-        spaceBetween: 10,
-        centeredSlides: true,
-        autoplay: {
-            delay: 4000,
-            disableOnInteraction: false,
-        },
-        speed: 700,
-    });
+    $(".section-testimonials").each(function () {
+        const $sec = $(this);
+        const $mainImage = $sec.find(".sw-main-image");
+        const $testimonial = $sec.find(".swiper-testimonial");
 
-    const mainSwiper = new Swiper(".swiper-testimonial", {
-        slidesPerView: 1,
-        // spaceBetween: 20,
-        pagination: {
-            el: ".testimonials-pagination",
-            type: "fraction",
-        },
-        navigation: {
-            nextEl: ".testimonials-next",
-            prevEl: ".testimonials-prev",
-        },
-    });
+        if ($mainImage.length && $testimonial.length) {
+            const thumbSwiper = new Swiper($mainImage[0], {
+                slidesPerView: 1,
+                spaceBetween: 10,
+                centeredSlides: true,
+                speed: 700,
+                rewind: true,
+                allowTouchMove: false,
+            });
 
-    thumbSwiper.controller.control = mainSwiper;
-    mainSwiper.controller.control = thumbSwiper;
+            const mainSwiper = new Swiper($testimonial[0], {
+                slidesPerView: 1,
+                speed: 700,
+                rewind: true,
+                autoplay: {
+                    delay: 5000,
+                    disableOnInteraction: false,
+                    pauseOnMouseEnter: true,
+                },
+                pagination: {
+                    el: $sec.find(".testimonials-pagination")[0],
+                    type: "fraction",
+                },
+                navigation: {
+                    nextEl: $sec.find(".testimonials-next")[0],
+                    prevEl: $sec.find(".testimonials-prev")[0],
+                },
+                on: {
+                    slideChange: function () {
+                        thumbSwiper.slideTo(this.realIndex);
+                    },
+                },
+            });
+
+            // Pause autoplay on hover over text OR image panel
+            const $pauseZones = $sec.find(".swiper-testimonial_wrap, .sw-main-image, .col-right, .testimonial-image, .testimonial-image-v2");
+
+            $pauseZones.on("mouseenter", function () {
+                mainSwiper.autoplay.stop();
+            });
+
+            $pauseZones.on("mouseleave", function () {
+                // Only resume if mouse is not still inside any pause zone
+                if (!$sec.find(".swiper-testimonial_wrap:hover, .sw-main-image:hover, .col-right:hover, .testimonial-image:hover, .testimonial-image-v2:hover").length) {
+                    mainSwiper.autoplay.start();
+                }
+            });
+
+            // Mobile: pause on touchstart, resume on touchend
+            $sec[0].addEventListener("touchstart", function () {
+                mainSwiper.autoplay.stop();
+            }, { passive: true });
+
+            $sec[0].addEventListener("touchend", function () {
+                // Small delay so user can finish reading after lifting finger
+                setTimeout(function () {
+                    mainSwiper.autoplay.start();
+                }, 3000);
+            }, { passive: true });
+        }
+    });
 }
 
 if ($(".swiper-progressbar").length > 0) {
