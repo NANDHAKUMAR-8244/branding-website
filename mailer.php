@@ -11,9 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // ── Config ────────────────────────────────────────────────────────────────────
-$SMTP_USER = 'nandhudev804@gmail.com';
+$SMTP_USER = 'nexinnovators@gmail.com';
 $SMTP_PASS = 'mpbxzlqahzjhzxfu';
-$OWNER     = 'nandhudev804@gmail.com';
+$OWNER     = 'nexinnovators@gmail.com';
 
 // ── Input ─────────────────────────────────────────────────────────────────────
 $name    = htmlspecialchars(strip_tags(trim(isset($_POST['name'])    ? $_POST['name']    : '')));
@@ -105,7 +105,7 @@ $r1 = smtp_send($SMTP_USER, $SMTP_PASS,
 $r2 = smtp_send($SMTP_USER, $SMTP_PASS,
     $email, $name,
     "Thank you for contacting NexInnovators!",
-    "Hi $name,\r\n\r\nThank you for reaching out!\r\n\r\nOur team will contact you soon.\r\n\r\nBest regards,\r\nNexInnovators Team\r\nnandhudev804@gmail.com | +91 95858 33569"
+    "Hi $name,\r\n\r\nThank you for reaching out!\r\n\r\nOur team will contact you soon.\r\n\r\nBest regards,\r\nNexInnovators Team\r\nnexinnovators@gmail.com | +91 95858 33569"
 );
 
 ob_end_clean();
